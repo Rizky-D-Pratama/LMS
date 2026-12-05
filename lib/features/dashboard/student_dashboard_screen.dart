@@ -6,156 +6,166 @@ import '../../core/widgets/app_badge.dart';
 import '../../app/routes.dart';
 
 class StudentDashboardScreen extends StatelessWidget {
+  final String userEmail;
   final VoidCallback? onGoToCourses;
   final VoidCallback? onGoToTasks;
 
   const StudentDashboardScreen({
     super.key,
+    this.userEmail = 'student@domain.ac.id',
     this.onGoToCourses,
     this.onGoToTasks,
   });
 
   @override
   Widget build(BuildContext context) {
+    // Derive dynamic greeting name from userEmail
+    String displayName = 'Maulana';
+    if (userEmail.isNotEmpty && userEmail.contains('@')) {
+      final namePart = userEmail.split('@')[0];
+      if (namePart.contains('.')) {
+        final parts = namePart.split('.');
+        if (parts[0].isNotEmpty) {
+          displayName = parts[0][0].toUpperCase() + parts[0].substring(1);
+        }
+      } else if (namePart.isNotEmpty) {
+        displayName = namePart[0].toUpperCase() + namePart.substring(1);
+      }
+    }
+
     return SingleChildScrollView(
       padding: const EdgeInsets.all(20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Welcome Card Hero Banner
+          // 1. Teks bagian paling atas (Page Heading tanpa tanggal)
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'LET’S MAKE TODAY COUNT',
+                style: AppTypography.eyebrow.copyWith(
+                  color: AppColors.primary,
+                  fontSize: 10,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.8,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                'Your learning dashboard',
+                style: AppTypography.h1.copyWith(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w800,
+                  color: Theme.of(context).colorScheme.onSurface,
+                  letterSpacing: -0.5,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                'Ready to continue learning? You’ve got this.',
+                style: AppTypography.bodySmall.copyWith(
+                  color: AppColors.darkSubtext,
+                  fontSize: 12,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 20),
+
+          // 2. Greeting Card (Welcome Card Hero Banner)
           Container(
             width: double.infinity,
             padding: const EdgeInsets.all(24),
             decoration: BoxDecoration(
               gradient: const LinearGradient(
-                colors: [Color(0xFF172641), Color(0xFF1E3A8A)],
+                colors: [Color(0xFF151C2C), Color(0xFF1A2942)],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: const Color(0xFF283E61), width: 1),
+              border: Border.all(color: const Color(0xFF2C3C5C), width: 1),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  children: [
-                    Container(
-                      width: 6,
-                      height: 6,
-                      decoration: const BoxDecoration(
-                        color: Color(0xFF70AAFF),
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                    const SizedBox(width: 6),
-                    Text(
-                      'STUDENT WORKSPACE',
-                      style: AppTypography.eyebrow.copyWith(color: const Color(0xFF8AB6FB)),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
                 Text(
-                  'Keep pushing your learning goals today! 🚀',
+                  'Hi, $displayName! 👋',
                   style: AppTypography.h1.copyWith(
-                    fontSize: 22,
+                    fontSize: 20,
                     fontWeight: FontWeight.w800,
                     color: Colors.white,
-                    letterSpacing: -0.5,
                   ),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 6),
                 Text(
-                  'You have 2 classes scheduled for today and 1 assignment due soon.',
+                  'Ready to continue learning?',
                   style: AppTypography.bodySmall.copyWith(
                     color: const Color(0xFFA8B8D0),
-                    fontSize: 12,
+                    fontSize: 13,
                   ),
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 18),
                 ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primary,
                     foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                   ),
                   onPressed: onGoToCourses,
-                  icon: const Icon(Icons.play_arrow_rounded, size: 18),
-                  label: const Text('Continue Learning'),
+                  label: const Text('Continue learning'),
+                  icon: const Icon(Icons.arrow_forward_rounded, size: 16),
                 ),
               ],
             ),
           ),
           const SizedBox(height: 24),
 
-          // Stats Grid
-          Text(
-            'Academic Overview',
-            style: AppTypography.h3.copyWith(
-              color: Theme.of(context).colorScheme.onSurface,
-            ),
-          ),
-          const SizedBox(height: 12),
+          // 3. Statistics (Academic Overview - exactly 3 cards in 1 row, without header title)
           Row(
             children: [
               Expanded(
                 child: _buildStatCard(
                   context,
-                  title: 'GPA',
-                  value: '3.75',
-                  note: 'Out of 4.00',
-                  icon: Icons.auto_awesome,
-                  colorBg: AppColors.iconBoxPurpleBg,
-                  colorFg: AppColors.iconBoxPurpleText,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: _buildStatCard(
-                  context,
-                  title: 'Enrolled Courses',
+                  title: 'Enrolled courses',
                   value: '4',
-                  note: 'Active semester',
+                  note: 'This semester',
                   icon: Icons.book_outlined,
                   colorBg: AppColors.iconBoxBlueBg,
                   colorFg: AppColors.iconBoxBlueText,
                 ),
               ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
+              const SizedBox(width: 8),
               Expanded(
                 child: _buildStatCard(
                   context,
-                  title: 'Tasks Done',
-                  value: '12 / 15',
-                  note: '80% completion',
-                  icon: Icons.check_circle_outline,
-                  colorBg: const Color(0xFF1B3835),
-                  colorFg: const Color(0xFF68D1AC),
+                  title: 'Tasks to complete',
+                  value: '3',
+                  note: '2 due this week',
+                  icon: Icons.assignment_outlined,
+                  colorBg: AppColors.iconBoxPurpleBg,
+                  colorFg: AppColors.iconBoxPurpleText,
                 ),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: 8),
               Expanded(
                 child: _buildStatCard(
                   context,
-                  title: 'Attendance',
-                  value: '95%',
-                  note: '19/20 Sessions',
-                  icon: Icons.qr_code_scanner_rounded,
-                  colorBg: const Color(0xFF3C3023),
-                  colorFg: const Color(0xFFECB46D),
+                  title: 'Learning progress',
+                  value: '60%',
+                  note: '+12% from last week',
+                  icon: Icons.bar_chart_rounded,
+                  colorBg: const Color(0xFF1B3835),
+                  colorFg: const Color(0xFF68D1AC),
+                  isSuccessNote: true,
                 ),
               ),
             ],
           ),
           const SizedBox(height: 28),
 
-          // Quick Actions
+          // 4. Quick Actions (4 student actions matching Figma Make)
           Text(
             'Quick Actions',
             style: AppTypography.h3.copyWith(
@@ -163,34 +173,59 @@ class StudentDashboardScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 12),
-          Row(
+          GridView.count(
+            crossAxisCount: 2,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            mainAxisSpacing: 10,
+            crossAxisSpacing: 10,
+            childAspectRatio: 2.8,
             children: [
-              Expanded(
-                child: _buildQuickActionCard(
-                  context,
-                  icon: Icons.qr_code_scanner_rounded,
-                  label: 'Check-in Attendance',
-                  onTap: () {
-                    Navigator.pushNamed(context, AppRoutes.attendance);
-                  },
-                ),
+              _buildQuickActionCard(
+                context,
+                icon: Icons.article_outlined,
+                label: 'Pre-Test',
+                colorBg: AppColors.iconBoxBlueBg,
+                colorFg: AppColors.iconBoxBlueText,
+                onTap: () {
+                  Navigator.pushNamed(context, AppRoutes.assessmentPlayer, arguments: {'assessmentId': 'pre'});
+                },
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: _buildQuickActionCard(
-                  context,
-                  icon: Icons.grade_outlined,
-                  label: 'View Grades',
-                  onTap: () {
-                    Navigator.pushNamed(context, AppRoutes.grades);
-                  },
-                ),
+              _buildQuickActionCard(
+                context,
+                icon: Icons.check_circle_outline,
+                label: 'Presence',
+                colorBg: AppColors.iconBoxPurpleBg,
+                colorFg: AppColors.iconBoxPurpleText,
+                onTap: () {
+                  Navigator.pushNamed(context, AppRoutes.attendance);
+                },
+              ),
+              _buildQuickActionCard(
+                context,
+                icon: Icons.bar_chart_rounded,
+                label: 'Your Grade',
+                colorBg: const Color(0xFF1B3835),
+                colorFg: const Color(0xFF68D1AC),
+                onTap: () {
+                  Navigator.pushNamed(context, AppRoutes.grades);
+                },
+              ),
+              _buildQuickActionCard(
+                context,
+                icon: Icons.assignment_outlined,
+                label: 'Post-Test',
+                colorBg: const Color(0xFF3B3020),
+                colorFg: const Color(0xFFE9B564),
+                onTap: () {
+                  Navigator.pushNamed(context, AppRoutes.assessmentPlayer, arguments: {'assessmentId': 'post'});
+                },
               ),
             ],
           ),
           const SizedBox(height: 28),
 
-          // Today's Schedule
+          // 5. Today's Schedule (No progress bar, no course icon, room icon with students count next to it)
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -202,33 +237,41 @@ class StudentDashboardScreen extends StatelessWidget {
               ),
               TextButton(
                 onPressed: onGoToCourses,
-                child: Text('All Courses', style: AppTypography.caption.copyWith(color: AppColors.darkLink)),
+                child: Text('View all courses', style: AppTypography.caption.copyWith(color: AppColors.darkLink)),
               ),
             ],
           ),
           const SizedBox(height: 8),
           _buildScheduleCard(
             context,
-            time: '08:00 - 09:40',
+            startTime: '08:00',
+            endTime: '09:40',
+            dividerColor: AppColors.primary,
             courseName: 'Database Systems',
-            code: 'DBS101',
             lecturer: 'Dr. Sinta Dewi',
             room: 'Room B204',
-            progress: 0.65,
+            studentsCount: '8 students',
+            statusLabel: 'Up next',
+            statusVariant: AppBadgeVariant.blue,
+            onTap: onGoToCourses,
           ),
           const SizedBox(height: 12),
           _buildScheduleCard(
             context,
-            time: '10:00 - 11:40',
+            startTime: '10:00',
+            endTime: '11:40',
+            dividerColor: AppColors.iconBoxPurpleText,
             courseName: 'UI/UX Design',
-            code: 'UXD202',
             lecturer: 'Ms. Nadia Putri',
             room: 'Design Lab',
-            progress: 0.48,
+            studentsCount: '8 students',
+            statusLabel: 'Today',
+            statusVariant: AppBadgeVariant.neutral,
+            onTap: onGoToCourses,
           ),
           const SizedBox(height: 28),
 
-          // Upcoming Tasks
+          // 6. Upcoming Tasks
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -240,14 +283,14 @@ class StudentDashboardScreen extends StatelessWidget {
               ),
               TextButton(
                 onPressed: onGoToTasks,
-                child: Text('View All', style: AppTypography.caption.copyWith(color: AppColors.darkLink)),
+                child: Text('View all tasks', style: AppTypography.caption.copyWith(color: AppColors.darkLink)),
               ),
             ],
           ),
           const SizedBox(height: 8),
           _buildTaskItem(
             context,
-            courseLabel: 'Database Systems · Assignment',
+            courseLabel: 'Database Systems',
             title: 'Entity Relationship Diagram',
             dueText: 'Tomorrow, 23:59',
             badgeLabel: 'Due Soon',
@@ -259,9 +302,9 @@ class StudentDashboardScreen extends StatelessWidget {
           const SizedBox(height: 10),
           _buildTaskItem(
             context,
-            courseLabel: 'UI/UX Design · Quiz',
-            title: 'Mobile App Usability Quiz',
-            dueText: 'Oct 14, 23:59',
+            courseLabel: 'UI/UX Design',
+            title: 'Mobile App Wireframe',
+            dueText: 'Oct 12, 23:59',
             badgeLabel: 'Pending',
             badgeVariant: AppBadgeVariant.blue,
             onTap: () {
@@ -281,51 +324,53 @@ class StudentDashboardScreen extends StatelessWidget {
     required IconData icon,
     required Color colorBg,
     required Color colorFg,
+    bool isSuccessNote = false,
   }) {
     return AppCard(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: Text(
-                  title,
-                  style: AppTypography.caption.copyWith(
-                    color: AppColors.darkMuted,
-                    fontSize: 11,
-                  ),
-                ),
-              ),
-              Container(
-                width: 32,
-                height: 32,
-                decoration: BoxDecoration(
-                  color: colorBg,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Icon(icon, size: 18, color: colorFg),
-              ),
-            ],
+          Container(
+            width: 28,
+            height: 28,
+            decoration: BoxDecoration(
+              color: colorBg,
+              borderRadius: BorderRadius.circular(6),
+            ),
+            child: Icon(icon, size: 15, color: colorFg),
           ),
           const SizedBox(height: 8),
           Text(
+            title,
+            style: AppTypography.caption.copyWith(
+              color: AppColors.darkMuted,
+              fontSize: 9.5,
+              height: 1.1,
+            ),
+            maxLines: 2,
+          ),
+          const SizedBox(height: 4),
+          Text(
             value,
             style: AppTypography.h1.copyWith(
-              fontSize: 22,
+              fontSize: 17,
               fontWeight: FontWeight.w700,
               color: Theme.of(context).colorScheme.onSurface,
             ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
           ),
           const SizedBox(height: 2),
           Text(
             note,
             style: AppTypography.caption.copyWith(
-              color: AppColors.darkSubtext,
-              fontSize: 10,
+              color: isSuccessNote ? const Color(0xFF68D1AC) : AppColors.darkSubtext,
+              fontSize: 8.5,
+              fontWeight: isSuccessNote ? FontWeight.w600 : FontWeight.normal,
+              height: 1.1,
             ),
+            maxLines: 2,
           ),
         ],
       ),
@@ -336,33 +381,38 @@ class StudentDashboardScreen extends StatelessWidget {
     BuildContext context, {
     required IconData icon,
     required String label,
+    required Color colorBg,
+    required Color colorFg,
     required VoidCallback onTap,
   }) {
     return AppCard(
       onTap: onTap,
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       child: Row(
         children: [
           Container(
-            width: 36,
-            height: 36,
+            width: 30,
+            height: 30,
             decoration: BoxDecoration(
-              color: AppColors.iconBoxBlueBg,
-              borderRadius: BorderRadius.circular(9),
+              color: colorBg,
+              borderRadius: BorderRadius.circular(8),
             ),
-            child: Icon(icon, size: 20, color: AppColors.iconBoxBlueText),
+            child: Icon(icon, size: 16, color: colorFg),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 8),
           Expanded(
             child: Text(
               label,
               style: AppTypography.label.copyWith(
                 fontSize: 12,
                 color: Theme.of(context).colorScheme.onSurface,
+                fontWeight: FontWeight.w600,
               ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
           ),
-          const Icon(Icons.chevron_right_rounded, size: 20, color: AppColors.darkMuted),
+          const Icon(Icons.chevron_right_rounded, size: 18, color: AppColors.darkMuted),
         ],
       ),
     );
@@ -370,93 +420,119 @@ class StudentDashboardScreen extends StatelessWidget {
 
   Widget _buildScheduleCard(
     BuildContext context, {
-    required String time,
+    required String startTime,
+    required String endTime,
+    required Color dividerColor,
     required String courseName,
-    required String code,
     required String lecturer,
     required String room,
-    required double progress,
+    required String studentsCount,
+    required String statusLabel,
+    required AppBadgeVariant statusVariant,
+    required VoidCallback? onTap,
   }) {
     return AppCard(
+      onTap: onTap,
       padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(
-                  color: AppColors.darkInputBg,
-                  borderRadius: BorderRadius.circular(6),
-                ),
-                child: Text(
-                  time,
+          // Time box
+          SizedBox(
+            width: 45,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  startTime,
                   style: AppTypography.caption.copyWith(
                     fontWeight: FontWeight.w700,
-                    color: AppColors.selectedText,
+                    fontSize: 11,
+                    color: Theme.of(context).colorScheme.onSurface,
                   ),
                 ),
-              ),
-              const SizedBox(width: 10),
-              Text(
-                code,
-                style: AppTypography.caption.copyWith(
-                  color: AppColors.darkMuted,
-                  fontSize: 11,
+                const SizedBox(height: 2),
+                Text(
+                  endTime,
+                  style: AppTypography.caption.copyWith(
+                    fontSize: 10,
+                    color: AppColors.darkMuted,
+                  ),
                 ),
-              ),
-              const Spacer(),
-              const Icon(Icons.room_outlined, size: 14, color: AppColors.darkMuted),
-              const SizedBox(width: 4),
-              Text(
-                room,
-                style: AppTypography.caption.copyWith(
-                  color: AppColors.darkMuted,
-                  fontSize: 11,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Text(
-            courseName,
-            style: AppTypography.h3.copyWith(
-              fontSize: 15,
-              color: Theme.of(context).colorScheme.onSurface,
+              ],
             ),
           ),
-          const SizedBox(height: 4),
-          Text(
-            lecturer,
-            style: AppTypography.bodySmall.copyWith(
-              color: AppColors.darkMuted,
-              fontSize: 11,
+          const SizedBox(width: 8),
+          // Divider bar
+          Container(
+            width: 3,
+            height: 40,
+            decoration: BoxDecoration(
+              color: dividerColor,
+              borderRadius: BorderRadius.circular(2),
             ),
           ),
-          const SizedBox(height: 12),
-          Row(
+          const SizedBox(width: 12),
+          // Course Info
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  courseName,
+                  style: AppTypography.h3.copyWith(
+                    fontSize: 13,
+                    color: Theme.of(context).colorScheme.onSurface,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  lecturer,
+                  style: AppTypography.bodySmall.copyWith(
+                    color: AppColors.darkMuted,
+                    fontSize: 11,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                const SizedBox(height: 6),
+                Row(
+                  children: [
+                    const Icon(Icons.meeting_room_outlined, size: 11, color: AppColors.darkMuted),
+                    const SizedBox(width: 3),
+                    Text(
+                      room,
+                      style: AppTypography.caption.copyWith(
+                        color: AppColors.darkMuted,
+                        fontSize: 10,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    const Icon(Icons.people_outline, size: 11, color: AppColors.darkMuted),
+                    const SizedBox(width: 3),
+                    Text(
+                      studentsCount,
+                      style: AppTypography.caption.copyWith(
+                        color: AppColors.darkMuted,
+                        fontSize: 10,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          // Status and chevron
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Expanded(
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(4),
-                  child: LinearProgressIndicator(
-                    value: progress,
-                    minHeight: 5,
-                    backgroundColor: AppColors.darkInputBg,
-                    valueColor: const AlwaysStoppedAnimation<Color>(AppColors.active),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Text(
-                '${(progress * 100).toInt()}%',
-                style: AppTypography.caption.copyWith(
-                  color: AppColors.darkSubtext,
-                  fontSize: 10,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
+              AppBadge(label: statusLabel, variant: statusVariant),
+              const SizedBox(height: 10),
+              const Icon(Icons.chevron_right_rounded, size: 18, color: AppColors.darkMuted),
             ],
           ),
         ],
@@ -488,6 +564,8 @@ class StudentDashboardScreen extends StatelessWidget {
                     color: AppColors.darkSubtext,
                     fontSize: 10,
                   ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
                 const SizedBox(height: 4),
                 Text(
@@ -496,6 +574,8 @@ class StudentDashboardScreen extends StatelessWidget {
                     fontSize: 13,
                     color: Theme.of(context).colorScheme.onSurface,
                   ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
                 const SizedBox(height: 6),
                 Row(

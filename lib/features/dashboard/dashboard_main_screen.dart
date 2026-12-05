@@ -41,6 +41,7 @@ class _DashboardMainScreenState extends State<DashboardMainScreen> {
       return const AdminDashboardScreen();
     } else {
       return StudentDashboardScreen(
+        userEmail: widget.email,
         onGoToCourses: () => setState(() => _currentBottomIndex = 1),
         onGoToTasks: () => setState(() => _currentBottomIndex = 2),
       );
