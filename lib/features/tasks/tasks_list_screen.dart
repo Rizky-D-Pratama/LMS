@@ -78,8 +78,21 @@ class _TasksListScreenState extends State<TasksListScreen> {
     super.dispose();
   }
 
-  List<Map<String, dynamic>> get _filteredTasks {
+  List<Map<String, dynamic>> get _filteredAssignments {
     return _tasks.where((task) {
+      if (task['type'] != 'assignment') return false;
+      final matchesFilter = _selectedFilter == 'All' || task['status'] == _selectedFilter;
+      final query = _searchQuery.toLowerCase().trim();
+      final matchesQuery = query.isEmpty ||
+          (task['title'] as String).toLowerCase().contains(query) ||
+          (task['course'] as String).toLowerCase().contains(query);
+      return matchesFilter && matchesQuery;
+    }).toList();
+  }
+
+  List<Map<String, dynamic>> get _filteredAssessments {
+    return _tasks.where((task) {
+      if (task['type'] != 'assessment') return false;
       final matchesFilter = _selectedFilter == 'All' || task['status'] == _selectedFilter;
       final query = _searchQuery.toLowerCase().trim();
       final matchesQuery = query.isEmpty ||
@@ -91,7 +104,8 @@ class _TasksListScreenState extends State<TasksListScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final filtered = _filteredTasks;
+    final filteredAssignments = _filteredAssignments;
+    final filteredAssessments = _filteredAssessments;
     final bool isLecturer = widget.userRole == 'Lecturer' || widget.userRole == 'Admin';
 
     return SingleChildScrollView(
@@ -188,33 +202,66 @@ class _TasksListScreenState extends State<TasksListScreen> {
               }).toList(),
             ),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 24),
 
-          // Task List
-          if (filtered.isEmpty) ...[
+          // 1. Assignments Section
+          Text(
+            'Assignments',
+            style: AppTypography.h3.copyWith(
+              color: Theme.of(context).colorScheme.onSurface,
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 10),
+          if (filteredAssignments.isEmpty) ...[
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: 40),
-              child: Center(
-                child: Column(
-                  children: [
-                    const Icon(Icons.assignment_turned_in_outlined, size: 48, color: AppColors.darkMuted),
-                    const SizedBox(height: 12),
-                    Text('No tasks found', style: AppTypography.h3),
-                    const SizedBox(height: 4),
-                    Text('Check back later for new assignments or quizzes.',
-                        style: AppTypography.caption.copyWith(color: AppColors.darkMuted)),
-                  ],
-                ),
+              padding: const EdgeInsets.symmetric(vertical: 16),
+              child: Text(
+                'No assignments found',
+                style: AppTypography.caption.copyWith(color: AppColors.darkMuted),
               ),
             ),
           ] else ...[
             ListView.separated(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
-              itemCount: filtered.length,
+              itemCount: filteredAssignments.length,
               separatorBuilder: (context, index) => const SizedBox(height: 12),
               itemBuilder: (context, index) {
-                final task = filtered[index];
+                final task = filteredAssignments[index];
+                return _buildTaskCard(context, task);
+              },
+            ),
+          ],
+          const SizedBox(height: 28),
+
+          // 2. Assessments Section
+          Text(
+            'Assessments',
+            style: AppTypography.h3.copyWith(
+              color: Theme.of(context).colorScheme.onSurface,
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 10),
+          if (filteredAssessments.isEmpty) ...[
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 16),
+              child: Text(
+                'No assessments found',
+                style: AppTypography.caption.copyWith(color: AppColors.darkMuted),
+              ),
+            ),
+          ] else ...[
+            ListView.separated(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount: filteredAssessments.length,
+              separatorBuilder: (context, index) => const SizedBox(height: 12),
+              itemBuilder: (context, index) {
+                final task = filteredAssessments[index];
                 return _buildTaskCard(context, task);
               },
             ),
