@@ -3,6 +3,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/app_button.dart';
+import '../../core/services/auth_service.dart';
 import '../../app/routes.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -23,8 +24,38 @@ class _ProfileScreenState extends State<ProfileScreen> {
   String _selectedTheme = 'Dark';
   String _selectedLanguage = 'English';
 
+  Future<void> _handleLogout() async {
+    await AuthService.instance.signOut();
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Logged out successfully.'),
+        backgroundColor: AppColors.primary,
+      ),
+    );
+
+    Navigator.pushNamedAndRemoveUntil(
+      context,
+      AppRoutes.welcome,
+      (route) => false,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final currentUser = AuthService.instance.currentUser;
+    final String activeEmail = currentUser?.email ?? widget.userEmail;
+    final String activeName = (currentUser?.userMetadata?['full_name'] as String?) ??
+        (widget.userRole == 'Lecturer'
+            ? 'Dr. Sinta Dewi, M.T.'
+            : widget.userRole == 'Admin'
+                ? 'System Administrator'
+                : 'Muhammad Hasbi');
+    final String activeNim = (currentUser?.userMetadata?['nim'] as String?) ??
+        (widget.userRole == 'Lecturer' ? '198501012010121001' : '25050974036');
+    final String activeProdi = (currentUser?.userMetadata?['program_studi'] as String?) ?? 'Informatics Engineering';
+
     return SingleChildScrollView(
       padding: const EdgeInsets.all(20),
       child: Column(
@@ -39,7 +70,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   radius: 32,
                   backgroundColor: AppColors.iconBoxBlueBg,
                   child: Text(
-                    widget.userEmail.isNotEmpty ? widget.userEmail[0].toUpperCase() : 'U',
+                    activeEmail.isNotEmpty ? activeEmail[0].toUpperCase() : 'U',
                     style: AppTypography.brandTitle.copyWith(fontSize: 24, color: AppColors.iconBoxBlueText),
                   ),
                 ),
@@ -49,16 +80,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        widget.userRole == 'Lecturer'
-                            ? 'Dr. Sinta Dewi, M.T.'
-                            : widget.userRole == 'Admin'
-                                ? 'System Administrator'
-                                : 'Muhammad Hasbi',
+                        activeName,
                         style: AppTypography.h2.copyWith(fontSize: 18, color: Colors.white),
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        widget.userEmail,
+                        activeEmail,
                         style: AppTypography.bodySmall.copyWith(color: AppColors.darkMuted, fontSize: 11),
                       ),
                       const SizedBox(height: 8),
@@ -90,17 +117,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
               children: [
                 _buildIdentityItem(
                   'Official Name',
-                  widget.userRole == 'Lecturer' ? 'Dr. Sinta Dewi, M.T.' : 'Muhammad Hasbi',
+                  activeName,
                 ),
                 const Divider(color: AppColors.darkBorder),
                 _buildIdentityItem(
                   widget.userRole == 'Lecturer' ? 'Lecturer ID (NIP/NIDN)' : 'Student ID (NIM)',
-                  widget.userRole == 'Lecturer' ? '198501012010121001' : '25050974036',
+                  activeNim,
                 ),
                 const Divider(color: AppColors.darkBorder),
                 _buildIdentityItem(
                   'Department / Major',
-                  'Informatics Engineering',
+                  activeProdi,
                 ),
               ],
             ),
@@ -188,13 +215,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             text: 'Logout from App',
             variant: AppButtonVariant.outline,
             icon: Icons.logout_rounded,
-            onPressed: () {
-              Navigator.pushNamedAndRemoveUntil(
-                context,
-                AppRoutes.welcome,
-                (route) => false,
-              );
-            },
+            onPressed: _handleLogout,
           ),
           const SizedBox(height: 24),
         ],

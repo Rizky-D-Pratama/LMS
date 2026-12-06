@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/widgets/app_button.dart';
 import '../../core/widgets/app_text_field.dart';
+import '../../core/services/auth_service.dart';
 import '../../app/routes.dart';
 import 'auth_header_logo.dart';
 
@@ -36,31 +38,74 @@ class _RegisterStudentScreenState extends State<RegisterStudentScreen> {
     super.dispose();
   }
 
-  void _handleRegister() {
-    if (_formKey.currentState!.validate()) {
+  Future<void> _handleRegister() async {
+    if (!_formKey.currentState!.validate()) return;
+
+    setState(() {
+      _isLoading = true;
+    });
+
+    try {
+      final response = await AuthService.instance.signUpStudent(
+        email: _emailController.text,
+        password: _passwordController.text,
+        fullName: _nameController.text,
+        nim: _nimController.text,
+        prodi: _prodiController.text,
+      );
+
+      if (!mounted) return;
       setState(() {
-        _isLoading = true;
+        _isLoading = false;
       });
 
-      Future.delayed(const Duration(milliseconds: 600), () {
-        if (!mounted) return;
-        setState(() {
-          _isLoading = false;
-        });
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Student registration successful! Redirecting to login...'),
+          backgroundColor: AppColors.success,
+        ),
+      );
 
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Student registration successful! Please login.'),
-            backgroundColor: AppColors.success,
-          ),
+      // If user session exists, go directly to dashboard, else go to login
+      if (response.session != null) {
+        Navigator.pushNamedAndRemoveUntil(
+          context,
+          AppRoutes.dashboard,
+          (route) => false,
+          arguments: {
+            'email': _emailController.text.trim(),
+            'role': 'Student',
+          },
         );
-
+      } else {
         Navigator.pushNamedAndRemoveUntil(
           context,
           AppRoutes.login,
           (route) => false,
         );
+      }
+    } on AuthException catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _isLoading = false;
       });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(e.message),
+          backgroundColor: AppColors.error,
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _isLoading = false;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Registration error: ${e.toString()}'),
+          backgroundColor: AppColors.error,
+        ),
+      );
     }
   }
 
@@ -157,7 +202,7 @@ class _RegisterStudentScreenState extends State<RegisterStudentScreen> {
                               size: 18,
                               color: AppColors.darkSubtext,
                             ),
-                            helperText: 'Student ID is text-based & unique. Cannot be modified directly.',
+                            helperText: 'Student ID is text-based & unique.',
                             validator: (value) {
                               if (value == null || value.trim().isEmpty) {
                                 return 'Student ID is required';
@@ -209,10 +254,10 @@ class _RegisterStudentScreenState extends State<RegisterStudentScreen> {
                           ),
                           const SizedBox(height: 16),
 
-                          // Password
+                          // Password (Min 8 Characters)
                           AppTextField(
                             label: 'Password',
-                            hint: 'At least 15 characters',
+                            hint: 'At least 8 characters',
                             controller: _passwordController,
                             obscureText: _obscurePassword,
                             prefixIcon: const Icon(
@@ -234,13 +279,13 @@ class _RegisterStudentScreenState extends State<RegisterStudentScreen> {
                                 });
                               },
                             ),
-                            helperText: 'At least 15 characters. Spaces allowed.',
+                            helperText: 'At least 8 characters. Spaces allowed.',
                             validator: (value) {
                               if (value == null || value.isEmpty) {
                                 return 'Password is required';
                               }
-                              if (value.length < 15) {
-                                return 'Password must be at least 15 characters';
+                              if (value.length < 8) {
+                                return 'Password must be at least 8 characters';
                               }
                               return null;
                             },

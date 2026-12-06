@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../core/theme/app_theme.dart';
+import '../core/services/auth_service.dart';
 import 'routes.dart';
 
 class LeMaSinApp extends StatelessWidget {
@@ -7,13 +8,15 @@ class LeMaSinApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final bool isLoggedIn = AuthService.instance.isAuthenticated;
+
     return MaterialApp(
       title: 'LeMaSin',
       debugShowCheckedModeBanner: false,
-      themeMode: ThemeMode.dark, // Dark Mode default per Figma Make design & prompt instruction
+      themeMode: ThemeMode.dark,
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
-      initialRoute: AppRoutes.welcome,
+      initialRoute: isLoggedIn ? AppRoutes.dashboard : AppRoutes.welcome,
       routes: AppRoutes.routes,
       onGenerateRoute: AppRoutes.onGenerateRoute,
     );

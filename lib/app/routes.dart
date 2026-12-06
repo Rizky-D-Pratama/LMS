@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../core/services/auth_service.dart';
 import '../features/auth/welcome_screen.dart';
 import '../features/auth/role_selection_screen.dart';
 import '../features/auth/login_screen.dart';
@@ -54,6 +55,20 @@ class AppRoutes {
   static const String adminCourseManagement = '/admin/course-management';
   static const String adminClassEnrollment = '/admin/class-enrollment';
 
+  static const Set<String> _publicRoutes = {
+    welcome,
+    roleSelection,
+    login,
+    registerStudent,
+    registerLecturer,
+    forgotPassword,
+  };
+
+  static bool isPublicRoute(String? name) {
+    if (name == null) return false;
+    return _publicRoutes.contains(name);
+  }
+
   static Map<String, WidgetBuilder> get routes => {
         welcome: (context) => const WelcomeScreen(),
         roleSelection: (context) => const RoleSelectionScreen(),
@@ -61,32 +76,41 @@ class AppRoutes {
         registerStudent: (context) => const RegisterStudentScreen(),
         registerLecturer: (context) => const RegisterLecturerScreen(),
         forgotPassword: (context) => const ForgotPasswordScreen(),
-        courses: (context) => const CoursesListScreen(),
-        tasks: (context) => const TasksListScreen(),
-        assessmentPlayer: (context) => const AssessmentPlayerScreen(),
-        assessmentEditor: (context) => const AssessmentEditorScreen(),
-        attendance: (context) => const AttendanceScreen(),
-        grades: (context) => const GradesScreen(),
-        profile: (context) => const ProfileScreen(),
-        notifications: (context) => const NotificationsScreen(),
-        manualBook: (context) => const ManualBookScreen(),
-        adminLecturerApprovals: (context) => const LecturerApprovalsScreen(),
-        adminUserManagement: (context) => const UserManagementScreen(),
-        adminCourseManagement: (context) => const CourseManagementScreen(),
-        adminClassEnrollment: (context) => const ClassEnrollmentScreen(),
       };
 
   static Route<dynamic>? onGenerateRoute(RouteSettings settings) {
-    if (settings.name == dashboard) {
+    final name = settings.name;
+
+    // Route Guard: If route is protected and user is not authenticated, redirect to WelcomeScreen
+    final bool isAuth = AuthService.instance.isAuthenticated;
+    if (!isPublicRoute(name) && !isAuth) {
+      return MaterialPageRoute(
+        builder: (_) => const WelcomeScreen(),
+        settings: const RouteSettings(name: welcome),
+      );
+    }
+
+    if (name == dashboard) {
       final args = settings.arguments as Map<String, dynamic>?;
-      final email = args?['email'] as String? ?? 'student@domain.ac.id';
-      final role = args?['role'] as String? ?? 'Student';
+      final currentUser = AuthService.instance.currentUser;
+      final email = args?['email'] as String? ?? currentUser?.email ?? 'student@domain.ac.id';
+      final role = args?['role'] as String? ?? (currentUser?.userMetadata?['role'] as String?) ?? 'Student';
       return MaterialPageRoute(
         builder: (_) => DashboardMainScreen(email: email, role: role),
         settings: settings,
       );
     }
-    if (settings.name == courseDetail) {
+
+    if (name == courses) {
+      final args = settings.arguments as Map<String, dynamic>?;
+      final role = args?['userRole'] as String? ?? 'Student';
+      return MaterialPageRoute(
+        builder: (_) => CoursesListScreen(userRole: role),
+        settings: settings,
+      );
+    }
+
+    if (name == courseDetail) {
       final args = settings.arguments as Map<String, dynamic>?;
       return MaterialPageRoute(
         builder: (_) => CourseDetailScreen(
@@ -102,7 +126,17 @@ class AppRoutes {
         settings: settings,
       );
     }
-    if (settings.name == assignmentDetail) {
+
+    if (name == tasks) {
+      final args = settings.arguments as Map<String, dynamic>?;
+      final role = args?['userRole'] as String? ?? 'Student';
+      return MaterialPageRoute(
+        builder: (_) => TasksListScreen(userRole: role),
+        settings: settings,
+      );
+    }
+
+    if (name == assignmentDetail) {
       final args = settings.arguments as Map<String, dynamic>?;
       return MaterialPageRoute(
         builder: (_) => AssignmentDetailScreen(
@@ -112,7 +146,8 @@ class AppRoutes {
         settings: settings,
       );
     }
-    if (settings.name == assessmentDetail) {
+
+    if (name == assessmentDetail) {
       final args = settings.arguments as Map<String, dynamic>?;
       return MaterialPageRoute(
         builder: (_) => AssessmentDetailScreen(
@@ -122,7 +157,18 @@ class AppRoutes {
         settings: settings,
       );
     }
-    if (settings.name == assessmentResult) {
+
+    if (name == assessmentPlayer) {
+      final args = settings.arguments as Map<String, dynamic>?;
+      return MaterialPageRoute(
+        builder: (_) => AssessmentPlayerScreen(
+          assessmentId: args?['assessmentId'] as String?,
+        ),
+        settings: settings,
+      );
+    }
+
+    if (name == assessmentResult) {
       final args = settings.arguments as Map<String, dynamic>?;
       return MaterialPageRoute(
         builder: (_) => AssessmentResultScreen(
@@ -134,6 +180,85 @@ class AppRoutes {
         settings: settings,
       );
     }
+
+    if (name == assessmentEditor) {
+      return MaterialPageRoute(
+        builder: (_) => const AssessmentEditorScreen(),
+        settings: settings,
+      );
+    }
+
+    if (name == attendance) {
+      final args = settings.arguments as Map<String, dynamic>?;
+      final role = args?['userRole'] as String? ?? 'Student';
+      return MaterialPageRoute(
+        builder: (_) => AttendanceScreen(userRole: role),
+        settings: settings,
+      );
+    }
+
+    if (name == grades) {
+      final args = settings.arguments as Map<String, dynamic>?;
+      final role = args?['userRole'] as String? ?? 'Student';
+      return MaterialPageRoute(
+        builder: (_) => GradesScreen(userRole: role),
+        settings: settings,
+      );
+    }
+
+    if (name == profile) {
+      final currentUser = AuthService.instance.currentUser;
+      final args = settings.arguments as Map<String, dynamic>?;
+      final email = args?['userEmail'] as String? ?? currentUser?.email ?? 'user@domain.ac.id';
+      final role = args?['userRole'] as String? ?? (currentUser?.userMetadata?['role'] as String?) ?? 'Student';
+      return MaterialPageRoute(
+        builder: (_) => ProfileScreen(userEmail: email, userRole: role),
+        settings: settings,
+      );
+    }
+
+    if (name == notifications) {
+      return MaterialPageRoute(
+        builder: (_) => const NotificationsScreen(),
+        settings: settings,
+      );
+    }
+
+    if (name == manualBook) {
+      return MaterialPageRoute(
+        builder: (_) => const ManualBookScreen(),
+        settings: settings,
+      );
+    }
+
+    if (name == adminLecturerApprovals) {
+      return MaterialPageRoute(
+        builder: (_) => const LecturerApprovalsScreen(),
+        settings: settings,
+      );
+    }
+
+    if (name == adminUserManagement) {
+      return MaterialPageRoute(
+        builder: (_) => const UserManagementScreen(),
+        settings: settings,
+      );
+    }
+
+    if (name == adminCourseManagement) {
+      return MaterialPageRoute(
+        builder: (_) => const CourseManagementScreen(),
+        settings: settings,
+      );
+    }
+
+    if (name == adminClassEnrollment) {
+      return MaterialPageRoute(
+        builder: (_) => const ClassEnrollmentScreen(),
+        settings: settings,
+      );
+    }
+
     return null;
   }
 }

@@ -5,7 +5,7 @@ void main() {
   testWidgets('App renders welcome screen smoke test', (WidgetTester tester) async {
     await tester.pumpWidget(const LeMaSinApp());
 
-    expect(find.text('LeMaSin'), findsOneWidget);
+    expect(find.text('Welcome to LeMaSin'), findsOneWidget);
     expect(find.text('Login'), findsOneWidget);
   });
 }
