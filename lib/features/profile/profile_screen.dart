@@ -46,15 +46,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget build(BuildContext context) {
     final currentUser = AuthService.instance.currentUser;
     final String activeEmail = currentUser?.email ?? widget.userEmail;
-    final String activeName = (currentUser?.userMetadata?['full_name'] as String?) ??
-        (widget.userRole == 'Lecturer'
-            ? 'Dr. Sinta Dewi, M.T.'
-            : widget.userRole == 'Admin'
-                ? 'System Administrator'
-                : 'Muhammad Hasbi');
-    final String activeNim = (currentUser?.userMetadata?['nim'] as String?) ??
-        (widget.userRole == 'Lecturer' ? '198501012010121001' : '25050974036');
-    final String activeProdi = (currentUser?.userMetadata?['program_studi'] as String?) ?? 'Informatics Engineering';
+    final metaName = currentUser?.userMetadata?['full_name'] as String?;
+    final String activeName = (metaName != null && metaName.trim().isNotEmpty)
+        ? metaName
+        : (activeEmail.isNotEmpty && activeEmail.contains('@') ? activeEmail.split('@')[0] : 'Pengguna');
+
+    final metaNim = (currentUser?.userMetadata?['nim'] as String?) ?? (currentUser?.userMetadata?['nip'] as String?);
+    final String activeNim = (metaNim != null && metaNim.trim().isNotEmpty) ? metaNim : '-';
+
+    final metaProdi = currentUser?.userMetadata?['program_studi'] as String?;
+    final String activeProdi = (metaProdi != null && metaProdi.trim().isNotEmpty) ? metaProdi : '-';
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(20),

@@ -69,6 +69,14 @@ class AppRoutes {
     return _publicRoutes.contains(name);
   }
 
+  static String normalizeRole(String? rawRole) {
+    if (rawRole == null) return 'Student';
+    final lower = rawRole.trim().toLowerCase();
+    if (lower == 'lecturer') return 'Lecturer';
+    if (lower == 'admin') return 'Admin';
+    return 'Student';
+  }
+
   static Map<String, WidgetBuilder> get routes => {
         welcome: (context) => const WelcomeScreen(),
         roleSelection: (context) => const RoleSelectionScreen(),
@@ -94,7 +102,7 @@ class AppRoutes {
       final args = settings.arguments as Map<String, dynamic>?;
       final currentUser = AuthService.instance.currentUser;
       final email = args?['email'] as String? ?? currentUser?.email ?? 'student@domain.ac.id';
-      final role = args?['role'] as String? ?? (currentUser?.userMetadata?['role'] as String?) ?? 'Student';
+      final role = normalizeRole(args?['role'] as String? ?? (currentUser?.userMetadata?['role'] as String?));
       return MaterialPageRoute(
         builder: (_) => DashboardMainScreen(email: email, role: role),
         settings: settings,
@@ -103,7 +111,7 @@ class AppRoutes {
 
     if (name == courses) {
       final args = settings.arguments as Map<String, dynamic>?;
-      final role = args?['userRole'] as String? ?? 'Student';
+      final role = normalizeRole(args?['userRole'] as String?);
       return MaterialPageRoute(
         builder: (_) => CoursesListScreen(userRole: role),
         settings: settings,
@@ -121,7 +129,7 @@ class AppRoutes {
           time: args?['time'] as String? ?? '08:00 - 09:40',
           day: args?['day'] as String? ?? 'Monday',
           room: args?['room'] as String? ?? 'Room B204',
-          userRole: args?['userRole'] as String? ?? 'Student',
+          userRole: normalizeRole(args?['userRole'] as String?),
         ),
         settings: settings,
       );
@@ -129,7 +137,7 @@ class AppRoutes {
 
     if (name == tasks) {
       final args = settings.arguments as Map<String, dynamic>?;
-      final role = args?['userRole'] as String? ?? 'Student';
+      final role = normalizeRole(args?['userRole'] as String?);
       return MaterialPageRoute(
         builder: (_) => TasksListScreen(userRole: role),
         settings: settings,
@@ -141,7 +149,7 @@ class AppRoutes {
       return MaterialPageRoute(
         builder: (_) => AssignmentDetailScreen(
           assignmentId: args?['assignmentId'] as String? ?? 'erd',
-          userRole: args?['userRole'] as String? ?? 'Student',
+          userRole: normalizeRole(args?['userRole'] as String?),
         ),
         settings: settings,
       );
@@ -152,7 +160,7 @@ class AppRoutes {
       return MaterialPageRoute(
         builder: (_) => AssessmentDetailScreen(
           assessmentId: args?['assessmentId'] as String? ?? 'quiz1',
-          userRole: args?['userRole'] as String? ?? 'Student',
+          userRole: normalizeRole(args?['userRole'] as String?),
         ),
         settings: settings,
       );
@@ -190,7 +198,7 @@ class AppRoutes {
 
     if (name == attendance) {
       final args = settings.arguments as Map<String, dynamic>?;
-      final role = args?['userRole'] as String? ?? 'Student';
+      final role = normalizeRole(args?['userRole'] as String?);
       return MaterialPageRoute(
         builder: (_) => AttendanceScreen(userRole: role),
         settings: settings,
@@ -199,7 +207,7 @@ class AppRoutes {
 
     if (name == grades) {
       final args = settings.arguments as Map<String, dynamic>?;
-      final role = args?['userRole'] as String? ?? 'Student';
+      final role = normalizeRole(args?['userRole'] as String?);
       return MaterialPageRoute(
         builder: (_) => GradesScreen(userRole: role),
         settings: settings,
@@ -210,7 +218,7 @@ class AppRoutes {
       final currentUser = AuthService.instance.currentUser;
       final args = settings.arguments as Map<String, dynamic>?;
       final email = args?['userEmail'] as String? ?? currentUser?.email ?? 'user@domain.ac.id';
-      final role = args?['userRole'] as String? ?? (currentUser?.userMetadata?['role'] as String?) ?? 'Student';
+      final role = normalizeRole(args?['userRole'] as String? ?? (currentUser?.userMetadata?['role'] as String?));
       return MaterialPageRoute(
         builder: (_) => ProfileScreen(userEmail: email, userRole: role),
         settings: settings,

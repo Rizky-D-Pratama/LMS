@@ -28,7 +28,14 @@ class _DashboardMainScreenState extends State<DashboardMainScreen> {
   @override
   void initState() {
     super.initState();
-    _activeRole = widget.role;
+    _activeRole = _normalizeRole(widget.role);
+  }
+
+  String _normalizeRole(String role) {
+    final lower = role.trim().toLowerCase();
+    if (lower == 'lecturer') return 'Lecturer';
+    if (lower == 'admin') return 'Admin';
+    return 'Student';
   }
 
   Widget _buildHomeTab() {

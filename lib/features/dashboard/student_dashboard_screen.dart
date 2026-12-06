@@ -3,6 +3,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/app_badge.dart';
+import '../../core/services/auth_service.dart';
 import '../../app/routes.dart';
 
 class StudentDashboardScreen extends StatelessWidget {
@@ -19,9 +20,13 @@ class StudentDashboardScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Derive dynamic greeting name from userEmail
-    String displayName = 'Maulana';
-    if (userEmail.isNotEmpty && userEmail.contains('@')) {
+    final currentUser = AuthService.instance.currentUser;
+    final metaName = currentUser?.userMetadata?['full_name'] as String?;
+    
+    String displayName = 'Mahasiswa';
+    if (metaName != null && metaName.trim().isNotEmpty) {
+      displayName = metaName.split(' ')[0];
+    } else if (userEmail.isNotEmpty && userEmail.contains('@')) {
       final namePart = userEmail.split('@')[0];
       if (namePart.contains('.')) {
         final parts = namePart.split('.');
@@ -188,7 +193,7 @@ class StudentDashboardScreen extends StatelessWidget {
                 colorBg: AppColors.iconBoxBlueBg,
                 colorFg: AppColors.iconBoxBlueText,
                 onTap: () {
-                  Navigator.pushNamed(context, AppRoutes.assessmentPlayer, arguments: {'assessmentId': 'pre'});
+                  Navigator.pushNamed(context, AppRoutes.assessmentDetail, arguments: {'assessmentId': 'pre'});
                 },
               ),
               _buildQuickActionCard(
@@ -218,7 +223,7 @@ class StudentDashboardScreen extends StatelessWidget {
                 colorBg: const Color(0xFF3B3020),
                 colorFg: const Color(0xFFE9B564),
                 onTap: () {
-                  Navigator.pushNamed(context, AppRoutes.assessmentPlayer, arguments: {'assessmentId': 'post'});
+                  Navigator.pushNamed(context, AppRoutes.assessmentDetail, arguments: {'assessmentId': 'post'});
                 },
               ),
             ],
