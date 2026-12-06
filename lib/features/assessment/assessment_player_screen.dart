@@ -5,7 +5,9 @@ import '../../core/theme/app_typography.dart';
 import '../../app/routes.dart';
 
 class AssessmentPlayerScreen extends StatefulWidget {
-  const AssessmentPlayerScreen({super.key});
+  final String? assessmentId;
+
+  const AssessmentPlayerScreen({super.key, this.assessmentId});
 
   @override
   State<AssessmentPlayerScreen> createState() => _AssessmentPlayerScreenState();
@@ -18,24 +20,48 @@ class _AssessmentPlayerScreenState extends State<AssessmentPlayerScreen> {
 
   Timer? _timer;
   int _secondsRemaining = 30 * 60; // 30 minutes
-
-  final List<Map<String, dynamic>> _sampleQuestions = List.generate(25, (i) {
-    return {
-      'text': 'Question ${i + 1}: Which of the following database normal forms eliminates transitive dependencies?',
-      'options': [
-        'First Normal Form (1NF)',
-        'Second Normal Form (2NF)',
-        'Third Normal Form (3NF)',
-        'Boyce-Codd Normal Form (BCNF)',
-      ],
-      'correctOption': 2, // 3NF
-    };
-  });
+  String _assessmentTitle = 'Assessment';
+  List<Map<String, dynamic>> _questions = [];
 
   @override
   void initState() {
     super.initState();
     _startTimer();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _initQuestions();
+  }
+
+  void _initQuestions() {
+    if (_questions.isNotEmpty) return;
+
+    final args = ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
+    final assessmentId = args?['assessmentId'] as String? ?? widget.assessmentId ?? 'quiz1';
+
+    if (assessmentId == 'pre') {
+      _assessmentTitle = 'Pre-Test Assessment';
+    } else if (assessmentId == 'post') {
+      _assessmentTitle = 'Post-Test Assessment';
+    } else {
+      _assessmentTitle = 'Assessment 1: ERD & Relational Quiz';
+    }
+
+    _questions = List.generate(25, (i) {
+      return {
+        'text': '[$_assessmentTitle] Question ${i + 1}: Which of the following database normal forms eliminates transitive dependencies?',
+        'options': [
+          'First Normal Form (1NF)',
+          'Second Normal Form (2NF)',
+          'Third Normal Form (3NF)',
+          'Boyce-Codd Normal Form (BCNF)',
+        ],
+        'correctOption': 2, // 3NF
+      };
+    });
+    setState(() {});
   }
 
   @override
@@ -47,9 +73,11 @@ class _AssessmentPlayerScreenState extends State<AssessmentPlayerScreen> {
   void _startTimer() {
     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
       if (_secondsRemaining > 0) {
-        setState(() {
-          _secondsRemaining--;
-        });
+        if (mounted) {
+          setState(() {
+            _secondsRemaining--;
+          });
+        }
       } else {
         _timer?.cancel();
         _forceSubmitQuiz();
@@ -171,17 +199,33 @@ class _AssessmentPlayerScreenState extends State<AssessmentPlayerScreen> {
           ],
         ),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Continue Quiz', style: TextStyle(color: AppColors.darkMuted)),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary),
-            onPressed: () {
-              Navigator.pop(ctx);
-              _forceSubmitQuiz();
-            },
-            child: const Text('Confirm Submit'),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton(
+                  style: OutlinedButton.styleFrom(
+                    side: const BorderSide(color: AppColors.darkBorder),
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                  ),
+                  onPressed: () => Navigator.pop(ctx),
+                  child: const Text('Continue Quiz', style: TextStyle(color: AppColors.darkMuted)),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.primary,
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                  ),
+                  onPressed: () {
+                    Navigator.pop(ctx);
+                    _forceSubmitQuiz();
+                  },
+                  child: const Text('Confirm Submit'),
+                ),
+              ),
+            ],
           ),
         ],
       ),
@@ -191,7 +235,7 @@ class _AssessmentPlayerScreenState extends State<AssessmentPlayerScreen> {
   void _forceSubmitQuiz() {
     int correctCount = 0;
     _answers.forEach((qIdx, selectedOpt) {
-      if (_sampleQuestions[qIdx]['correctOption'] == selectedOpt) {
+      if (_questions.isNotEmpty && _questions[qIdx]['correctOption'] == selectedOpt) {
         correctCount++;
       }
     });
@@ -212,7 +256,16 @@ class _AssessmentPlayerScreenState extends State<AssessmentPlayerScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final qData = _sampleQuestions[_currentQuestionIndex];
+    if (_questions.isEmpty) {
+      return Scaffold(
+        backgroundColor: AppColors.darkBackground,
+        body: const Center(
+          child: CircularProgressIndicator(color: AppColors.primary),
+        ),
+      );
+    }
+
+    final qData = _questions[_currentQuestionIndex];
     final List<String> options = qData['options'] as List<String>;
     final int? selectedOption = _answers[_currentQuestionIndex];
 
@@ -357,60 +410,56 @@ class _AssessmentPlayerScreenState extends State<AssessmentPlayerScreen> {
                 ),
               ),
             ),
-
-            // Bottom Navigation Actions
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: const BoxDecoration(
-                color: AppColors.darkSecondary,
-                border: Border(top: BorderSide(color: AppColors.darkBorder)),
-              ),
-              child: Row(
-                children: [
-                  if (_currentQuestionIndex > 0)
-                    OutlinedButton.icon(
-                      style: OutlinedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                        side: const BorderSide(color: AppColors.darkBorder),
-                      ),
-                      onPressed: () {
-                        setState(() {
-                          _currentQuestionIndex--;
-                        });
-                      },
-                      icon: const Icon(Icons.arrow_back_rounded, size: 16),
-                      label: const Text('Previous'),
-                    )
-                  else
-                    const SizedBox.shrink(),
-                  const Spacer(),
-                  if (_currentQuestionIndex < _totalQuestions - 1)
-                    ElevatedButton.icon(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.interactive,
-                        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                      ),
-                      onPressed: () {
-                        setState(() {
-                          _currentQuestionIndex++;
-                        });
-                      },
-                      icon: const Text('Next'),
-                      label: const Icon(Icons.arrow_forward_rounded, size: 16),
-                    )
-                  else
-                    ElevatedButton.icon(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.success,
-                        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                      ),
-                      onPressed: _confirmSubmitQuiz,
-                      icon: const Icon(Icons.check_circle_rounded, size: 16),
-                      label: const Text('Submit Quiz'),
+          ],
+        ),
+      ),
+      bottomNavigationBar: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: const BoxDecoration(
+          color: AppColors.darkSecondary,
+          border: Border(top: BorderSide(color: AppColors.darkBorder)),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            _currentQuestionIndex > 0
+                ? OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                      side: const BorderSide(color: AppColors.darkBorder),
                     ),
-                ],
-              ),
-            ),
+                    onPressed: () {
+                      setState(() {
+                        _currentQuestionIndex--;
+                      });
+                    },
+                    icon: const Icon(Icons.arrow_back_rounded, size: 16),
+                    label: const Text('Previous'),
+                  )
+                : const SizedBox.shrink(),
+            _currentQuestionIndex < _totalQuestions - 1
+                ? ElevatedButton.icon(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.interactive,
+                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                    ),
+                    onPressed: () {
+                      setState(() {
+                        _currentQuestionIndex++;
+                      });
+                    },
+                    icon: const Text('Next'),
+                    label: const Icon(Icons.arrow_forward_rounded, size: 16),
+                  )
+                : ElevatedButton.icon(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.success,
+                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                    ),
+                    onPressed: _confirmSubmitQuiz,
+                    icon: const Icon(Icons.check_circle_rounded, size: 16),
+                    label: const Text('Submit Quiz'),
+                  ),
           ],
         ),
       ),

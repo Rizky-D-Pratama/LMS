@@ -16,6 +16,55 @@ class AssessmentDetailScreen extends StatelessWidget {
     this.userRole = 'Student',
   });
 
+  void _showStartConfirmation(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: AppColors.darkCard,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: const Text('Start Assessment?', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+        content: const Text(
+          'You are about to start Assessment 1: ERD & Relational Quiz.\n\n• Time limit: 30 Minutes\n• Total questions: 25 Multiple Choice\n• Attempt limit: 1 attempt\n\nOnce started, the timer will begin and cannot be paused.',
+          style: TextStyle(color: AppColors.darkMuted, fontSize: 13, height: 1.5),
+        ),
+        actions: [
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton(
+                  style: OutlinedButton.styleFrom(
+                    side: const BorderSide(color: AppColors.darkBorder),
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                  ),
+                  onPressed: () => Navigator.pop(ctx),
+                  child: const Text('Cancel', style: TextStyle(color: AppColors.darkMuted)),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.primary,
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                  ),
+                  onPressed: () {
+                    Navigator.pop(ctx);
+                    Navigator.pushNamed(
+                      context,
+                      AppRoutes.assessmentPlayer,
+                      arguments: {'assessmentId': assessmentId},
+                    );
+                  },
+                  child: const Text('Start Quiz'),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final bool isLecturer = userRole == 'Lecturer' || userRole == 'Admin';
@@ -98,9 +147,7 @@ class AssessmentDetailScreen extends StatelessWidget {
                 AppButton(
                   text: 'Start Assessment Now',
                   trailingIcon: Icons.play_arrow_rounded,
-                  onPressed: () {
-                    Navigator.pushNamed(context, AppRoutes.assessmentPlayer);
-                  },
+                  onPressed: () => _showStartConfirmation(context),
                 ),
               ],
             ],
